@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Events - Admin Panel</title>
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <script src="../shared/ui.js"></script>
 </head>
 <body>
   <div class="admin-dashboard">
@@ -38,7 +40,6 @@
               <th>Event Name</th>
               <th>Date</th>
               <th>Location</th>
-              <th>Registered</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
@@ -49,11 +50,12 @@
     </main>
   </div>
 
+  <script src="../monk/js/monk-data.js"></script>
   <script src="js/admin-data.js"></script>
   <script src="js/admin-auth.js"></script>
   <script src="js/admin-app.js"></script>
   <script>
-    if (!AdminDB.isLoggedIn()) window.location.href = 'admin-login.html';
+    if (!AdminDB.isLoggedIn()) window.location.href = '../login.html';
     document.getElementById('sidebarMount').innerHTML = renderAdminSidebar('events');
     
     let currentFilter = 'all';
@@ -90,7 +92,6 @@
             </td>
             <td>${AdminDB.formatDate(e.date)}</td>
             <td>${e.location}</td>
-            <td>${e.registered || 0}</td>
             <td><span class="badge ${b}">${e.status}</span></td>
             <td>
               <div style="display:flex; gap:4px;">
@@ -271,7 +272,7 @@
         location: document.getElementById('evLocation').value.trim(),
         organizer: document.getElementById('evOrganizer').value.trim(),
         image: evImageData,
-        requirements: document.getElementById('evReq').value.trim()
+        requirements: ''
       };
 
       if (!data.name || !data.date || !data.location) {
@@ -285,10 +286,7 @@
       } else {
         const notifyBox = document.getElementById('evNotify');
         data.notifyUsers = notifyBox ? notifyBox.checked : true;
-        const res = AdminDB.addEvent(data);
-        showToast(res.notified
-          ? `Event created and ${res.notified} users notified`
-          : 'Event created successfully', 'success');
+        AdminDB.addEvent(data);   // users get a notification only (no popup)
       }
       closeModal('eventModal');
       renderEvents();
@@ -304,5 +302,6 @@
 
     renderEvents();
   </script>
+  <script src="../shared/icons.js"></script>
 </body>
 </html>

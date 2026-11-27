@@ -38,13 +38,13 @@ function handleAdminLogin(event) {
 
 function handleAdminLogout(event) {
   if (event) event.preventDefault();
-  AdminDB.logout();
+  confirmLogout('admin', event);
 }
 
 // Guard for admin pages
 const adminPages = ['admin-dashboard','admin-events','admin-volunteers','admin-registrations',
-  'admin-donations','admin-notifications','admin-users','admin-reports','admin-settings'];
+  'admin-donations','admin-notifications','admin-reports','admin-settings'];
 
 if (adminPages.some(p => window.location.pathname.includes(p))) {
-  if (!AdminDB.isLoggedIn()) window.location.href = 'admin-login.html';
+  if (!AdminDB.isLoggedIn()) window.location.href = '../login.html';
 }

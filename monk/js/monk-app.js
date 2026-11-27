@@ -19,7 +19,6 @@ function renderMonkSidebar(activePage) {
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: '🏠', href: 'monk-dashboard.html' },
     { id: 'events', label: 'Events', icon: '📅', href: 'monk-events.html' },
-    { id: 'registrations', label: 'My Registrations', icon: '📝', href: 'monk-registrations.html' },
     { id: 'volunteer', label: 'Volunteer', icon: '🤝', href: 'monk-volunteer.html' },
     { id: 'donate', label: 'Donate', icon: '💝', href: 'monk-donate.html' },
     { id: 'notifications', label: 'Notifications', icon: '🔔', href: 'monk-notifications.html', badge: unread },
@@ -88,23 +87,8 @@ function renderTopbar(title, subtitle = '') {
 }
 
 // ---------- Event Card Builder ----------
-function buildEventCard(event, showRegisterBtn = true) {
-  const user = MonkDB.getCurrentUser();
-  const reg = MonkDB.getRegistrationForEvent(user.id, event.id);
+function buildEventCard(event) {
   const { day, month } = MonkDB.getDayMonth(event.date);
-
-  let actionBtn = '';
-  if (reg) {
-    actionBtn = `
-      <button class="btn btn-outline btn-sm" disabled>
-        ✓ ${reg.status === 'cancelled' ? 'Cancelled' : 'Registered'}
-      </button>
-    `;
-  } else if (event.status === 'completed') {
-    actionBtn = `<button class="btn btn-outline btn-sm" disabled>Event Ended</button>`;
-  } else {
-    actionBtn = `<button class="btn btn-primary btn-sm" onclick="openRegisterModal('${event.id}')">Register Now</button>`;
-  }
 
   return `
     <div class="event-card fade-in">
@@ -123,11 +107,9 @@ function buildEventCard(event, showRegisterBtn = true) {
         <div class="event-meta">
           <div class="meta-item"><span>🕐</span> ${event.time}</div>
           <div class="meta-item"><span>📍</span> ${event.location}</div>
-          <div class="meta-item"><span>👥</span> ${event.registered || 0} registered</div>
         </div>
         <div class="event-footer">
-          <button class="btn btn-outline btn-sm" onclick="location.href='monk-event-detail.html?id=${event.id}'">Details</button>
-          ${actionBtn}
+          <button class="btn btn-outline btn-sm" style="width:100%;" onclick="location.href='monk-event-detail.html?id=${event.id}'">Details</button>
         </div>
       </div>
     </div>
@@ -183,15 +165,63 @@ function closeRegisterModal() {
 function confirmRegister(eventId) {
   const user = MonkDB.getCurrentUser();
   const notes = document.getElementById('regNotes')?.value || '';
+  const event = MonkDB.getEventById(eventId);
   const result = MonkDB.registerForEvent(user.id, eventId, notes);
 
   if (result.success) {
     closeRegisterModal();
-    showToast('Registration submitted successfully!', 'success');
-    setTimeout(() => location.reload(), 1000);
+    showUserNotificationPopup(
+      'Registration Submitted',
+      `You have successfully registered for "${event ? event.name : 'the event'}".`
+    );
+    setTimeout(() => location.reload(), 1800);
   } else {
     showToast(result.message, 'error');
   }
+}
+
+// ---------- Pop-up Notification (ONLY for User Donate & Register) ----------
+function showUserNotificationPopup(title, message) {
+  const existing = document.getElementById('userNotifyPopup');
+  if (existing) existing.remove();
+
+  const popup = document.createElement('div');
+  popup.id = 'userNotifyPopup';
+  popup.style.cssText = `
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 99999;
+    background: linear-gradient(135deg, #14532d, #166534);
+    color: #ffffff;
+    padding: 16px 20px;
+    border-radius: 14px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+    border-left: 5px solid #f2a900;
+    max-width: 370px;
+    font-family: 'Poppins', sans-serif;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  `;
+  popup.innerHTML = `
+    <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+      <div style="display:flex; align-items:flex-start; gap:10px;">
+        <span style="font-size:22px; line-height:1;">🔔</span>
+        <div>
+          <div style="font-weight:700; font-size:15px; margin-bottom:4px;">${title}</div>
+          <div style="font-size:13px; line-height:1.45; opacity:0.95;">${message}</div>
+        </div>
+      </div>
+      <button type="button" onclick="this.closest('#userNotifyPopup').remove()" style="background:none; border:none; color:#fff; font-size:18px; line-height:1; cursor:pointer; opacity:0.8;">✕</button>
+    </div>
+  `;
+  document.body.appendChild(popup);
+  setTimeout(() => {
+    if (popup.parentNode) {
+      popup.style.opacity = '0';
+      popup.style.transform = 'translateX(20px)';
+      setTimeout(() => popup.remove(), 300);
+    }
+  }, 4000);
 }
 
 // ---------- Cancel Registration ----------

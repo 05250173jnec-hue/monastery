@@ -63,7 +63,8 @@ const MonkDB = {
     // Make sure these accounts always exist, even if USERS was created earlier
     // (browser storage is per address/port, so accounts can "disappear" when the
     // site is opened from a different URL).
-    {
+    // Runs only ONCE (flag below) so an admin can delete this account for good.
+    if (!localStorage.getItem('monk_required_seeded')) {
       const users = JSON.parse(localStorage.getItem(this.KEYS.USERS) || '[]');
       const required = [
         { id: 'MONK-003', name: 'Student 05250173', email: '05250173.jnec@rub.edu.bt', password: 'baka@123',
@@ -77,6 +78,7 @@ const MonkDB = {
         }
       });
       if (changed) localStorage.setItem(this.KEYS.USERS, JSON.stringify(users));
+      localStorage.setItem('monk_required_seeded', '1');
     }
 
     // Events
@@ -439,6 +441,59 @@ const MonkDB = {
     return { success: true, donation: don };
   },
 
+  // Donor edits / cancels their OWN donation while it is still pending.
+  // Same localStorage key as AdminDB, so the admin sees the change immediately.
+  _donationWhat(d) {
+    return d.type === 'product' ? `${d.quantity} ${d.unit} of ${d.productName}` : 'Nu ' + Number(d.amount).toLocaleString('en-US');
+  },
+
+  updateMyDonation(userId, id, data) {
+    const donations = this.getDonations();
+    const d = donations.find(x => x.id === id && x.userId === userId);
+    if (!d) return { success: false, message: 'Donation not found' };
+    if (d.status !== 'pending') return { success: false, message: 'Only donations awaiting confirmation can be changed' };
+    if (d.type !== 'product') return { success: false, message: 'Only product donations can be edited' };
+    if (!data.productName || !data.productName.trim()) return { success: false, message: 'Please enter the product name' };
+    if (!(Number(data.quantity) > 0)) return { success: false, message: 'Please enter a valid quantity' };
+    if (data.handover === 'Pickup' && !(data.pickupAddress || '').trim()) return { success: false, message: 'Please enter a pickup address' };
+
+    const before = this._donationWhat(d);
+    d.productName = data.productName.trim();
+    d.category = data.category || d.category;
+    d.quantity = Number(data.quantity);
+    d.unit = data.unit || d.unit;
+    d.estValue = Number(data.estValue || 0);
+    d.method = data.handover || d.method;
+    d.pickupAddress = d.method === 'Pickup' ? (data.pickupAddress || '').trim() : '';
+    d.description = (data.description || '').trim();
+    d.updatedAt = new Date().toISOString();
+    d.edited = true;
+    localStorage.setItem(this.KEYS.DONATIONS, JSON.stringify(donations));
+
+    this.addNotification('ADMIN', {
+      title: 'Donation Updated by Donor',
+      message: `${d.donor} changed a product donation from ${before} to ${this._donationWhat(d)}.`,
+      type: 'info', icon: '🎁'
+    });
+    return { success: true, donation: d };
+  },
+
+  cancelMyDonation(userId, id) {
+    const donations = this.getDonations();
+    const d = donations.find(x => x.id === id && x.userId === userId);
+    if (!d) return { success: false, message: 'Donation not found' };
+    if (d.status !== 'pending') return { success: false, message: 'Only donations awaiting confirmation can be cancelled' };
+    d.status = 'cancelled';
+    d.updatedAt = new Date().toISOString();
+    localStorage.setItem(this.KEYS.DONATIONS, JSON.stringify(donations));
+    this.addNotification('ADMIN', {
+      title: 'Donation Cancelled by Donor',
+      message: `${d.donor} cancelled their donation of ${this._donationWhat(d)}.`,
+      type: 'warning', icon: '🚫'
+    });
+    return { success: true };
+  },
+
   // ---------- Auth ----------
   login(email, password) {
     const users = this.getUsers();
@@ -468,7 +523,7 @@ const MonkDB = {
 
   requireAuth() {
     if (!this.isLoggedIn()) {
-      window.location.href = 'monk-login.html';
+      window.location.href = '../login.html';
       return false;
     }
     return true;
@@ -659,6 +714,21 @@ const MonkDB = {
     localStorage.setItem(this.KEYS.NOTIFICATIONS, JSON.stringify(notifs));
   },
 
+  // Keep event.registered in sync with active registrations
+  syncEventCounts() {
+    const events = this.getEvents();
+    const regs = this.getRegistrations();
+    let changed = false;
+    events.forEach(ev => {
+      const count = regs.filter(r => r.eventId === ev.id && r.status !== 'cancelled').length;
+      if (ev.registered !== count) {
+        ev.registered = count;
+        changed = true;
+      }
+    });
+    if (changed) localStorage.setItem(this.KEYS.EVENTS, JSON.stringify(events));
+  },
+
   // ---------- Helpers ----------
   formatDate(dateStr) {
     const d = new Date(dateStr);
@@ -693,3 +763,4 @@ const MonkDB = {
 MonkDB.seedData();
 MonkDB.linkLegacyTasks();
 MonkDB.removePlannedEvents();
+MonkDB.syncEventCounts();

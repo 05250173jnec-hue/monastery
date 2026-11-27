@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Volunteer - Monastery Events</title>
   <link rel="stylesheet" href="css/monk.css">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <script src="../shared/ui.js"></script>
 </head>
 <body>
   <div class="monk-dashboard">
@@ -36,7 +38,7 @@
   <script src="js/monk-auth.js"></script>
   <script src="js/monk-app.js"></script>
   <script>
-    if (!MonkDB.isLoggedIn()) window.location.href = 'monk-login.html';
+    if (!MonkDB.isLoggedIn()) window.location.href = '../login.html';
     const user = MonkDB.getCurrentUser();
     document.getElementById('sidebarMount').innerHTML = renderMonkSidebar('volunteer');
 
@@ -217,5 +219,6 @@
 
     renderAll();
   </script>
+  <script src="../shared/icons.js"></script>
 </body>
 </html>

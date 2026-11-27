@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Donations - Admin</title>
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <script src="../shared/ui.js"></script>
 </head>
 <body>
   <div class="admin-dashboard">
@@ -60,11 +62,12 @@
     </main>
   </div>
 
+  <script src="../monk/js/monk-data.js"></script>
   <script src="js/admin-data.js"></script>
   <script src="js/admin-auth.js"></script>
   <script src="js/admin-app.js"></script>
   <script>
-    if (!AdminDB.isLoggedIn()) window.location.href = 'admin-login.html';
+    if (!AdminDB.isLoggedIn()) window.location.href = '../login.html';
     document.getElementById('sidebarMount').innerHTML = renderAdminSidebar('donations');
 
     const GOAL = 100000;
@@ -81,7 +84,7 @@
 
     function renderAll() {
       const donations = AdminDB.getDonations();
-      const money = donations.filter(d => !isProduct(d) && d.status !== 'pending' && d.status !== 'declined');   // confirmed money only
+      const money = donations.filter(d => !isProduct(d) && d.status !== 'pending' && d.status !== 'declined' && d.status !== 'cancelled');   // confirmed money only
       const total = money.reduce((s,d) => s + Number(d.amount), 0);
       const avg = money.length ? Math.round(total / money.length) : 0;
       const donors = new Set(donations.map(d => d.email || d.donor)).size;
@@ -92,7 +95,7 @@
       document.getElementById('dTotal').textContent = AdminDB.formatCurrency(total);
       document.getElementById('dPending').textContent = pendingMoney;
       document.getElementById('dAvg').textContent = AdminDB.formatCurrency(avg);
-      document.getElementById('dProducts').textContent = donations.filter(isProduct).length + (pendingProducts ? ` (${pendingProducts} pending)` : '');
+      document.getElementById('dProducts').textContent = donations.filter(d => isProduct(d) && d.status !== 'cancelled').length + (pendingProducts ? ` (${pendingProducts} pending)` : '');
       document.getElementById('dProducts').style.fontSize = pendingProducts ? '18px' : '';
       document.getElementById('dCount').textContent = donors;
       document.getElementById('dGoal').textContent = progress + '%';
@@ -108,7 +111,7 @@
       const maxSum = Math.max(1, ...months.map(m => m.sum));
       document.getElementById('monthlyChart').innerHTML = months.map(m => `
         <div style="flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:8px;" title="${m.label}: ${AdminDB.formatCurrency(m.sum)}">
-          <div style="width:100%; height:${Math.max(3, Math.round(m.sum / maxSum * 85))}%; background:linear-gradient(180deg,#2563eb,#60a5fa); border-radius:6px 6px 0 0;"></div>
+          <div style="width:100%; height:${Math.max(3, Math.round(m.sum / maxSum * 85))}%; background:linear-gradient(180deg,#7a1c1c,#b04545); border-radius:6px 6px 0 0;"></div>
           <span style="font-size:11px; color:#94a3b8;">${m.label}</span>
         </div>`).join('');
 
@@ -143,7 +146,7 @@
           : `<div style="font-weight:700; color:#22c55e;">${AdminDB.formatCurrency(d.amount)}</div>
              <div style="font-size:11px; color:#94a3b8;">${esc(d.method)}${d.txnId ? ' · Ref: <b>' + esc(d.txnId) + '</b>' : ''}${d.description ? ' · “' + esc(d.description) + '”' : ''}</div>`;
         const st = d.status || 'received';
-        const badge = st === 'received' ? 'badge-success' : st === 'declined' ? 'badge-danger' : 'badge-warning';
+        const badge = st === 'received' ? 'badge-success' : st === 'declined' ? 'badge-danger' : st === 'cancelled' ? 'badge-secondary' : 'badge-warning';
         const actions = (st === 'pending')
           ? `<button class="btn-icon" title="Confirm (payment / goods received)" onclick="setStatus('${esc(d.id)}','received')">✅</button>
              <button class="btn-icon danger" title="Decline" onclick="setStatus('${esc(d.id)}','declined')">🚫</button>`
@@ -158,7 +161,7 @@
           <td>${detail}</td>
           <td>${esc(d.eventName)}</td>
           <td>${AdminDB.formatDate(d.date)}</td>
-          <td><span class="badge ${badge}">${esc(st)}</span></td>
+          <td><span class="badge ${badge}">${esc(st === 'cancelled' ? 'cancelled by donor' : st)}</span>${d.edited ? '<div style="font-size:10px; color:#94a3b8;">edited by donor</div>' : ''}</td>
           <td style="white-space:nowrap;">${actions}<button class="btn-icon danger" title="Delete" onclick="deleteDonation('${esc(d.id)}')">🗑️</button></td>
         </tr>`;
       }).join('') || `<tr><td colspan="7"><div class="empty-state"><p>No donations</p></div></td></tr>`;
@@ -275,7 +278,6 @@
         if (!data.donor || !data.productName || !(Number(data.quantity) > 0)) { showToast('Donor, product and quantity required', 'error'); return; }
       }
       AdminDB.addDonation(data);
-      showToast('Donation recorded', 'success');
       closeModal('donModal');
       renderAll();
     }
@@ -289,32 +291,10 @@
 
     renderAll();
   </script>
-  <!-- Dark Mode Toggle Button -->
-<button id="darkModeToggle" onclick="toggleDarkMode()" style="position:fixed; bottom:20px; right:20px; width:50px; height:50px; border-radius:50%; background:var(--primary, #2563eb); color:white; font-size:22px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 15px rgba(0,0,0,0.3); z-index:9999; cursor:pointer; border:none; transition:transform 0.2s;">
-  🌙
-</button>
-
-<!-- Dark Mode Script -->
-<script>
-  // Check if dark mode was previously enabled
-  if (localStorage.getItem('theme') === 'dark') {
-    document.body.classList.add('dark-mode');
-    document.getElementById('darkModeToggle').innerHTML = '☀️';
-  }
-
-  // The toggle function
-  function toggleDarkMode() {
-    document.body.classList.toggle('dark-mode');
-    const btn = document.getElementById('darkModeToggle');
-    
-    if (document.body.classList.contains('dark-mode')) {
-      localStorage.setItem('theme', 'dark');
-      btn.innerHTML = '☀️'; // Sun icon for light mode
-    } else {
-      localStorage.setItem('theme', 'light');
-      btn.innerHTML = '🌙'; // Moon icon for dark mode
-    }
-  }
-</script>
+  <script src="../shared/icons.js"></script>
+  <script>
+    // live refresh when a donor edits/cancels from the participant portal
+    window.addEventListener('storage', e => { if (e.key === 'admin_donations') renderAll(); });
+  </script>
 </body>
 </html>

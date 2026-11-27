@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Donate - Monastery Events</title>
   <link rel="stylesheet" href="css/monk.css">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <script src="../shared/ui.js"></script>
 </head>
 <body>
   <div class="monk-dashboard">
@@ -116,30 +118,11 @@
                     </div>
                   </div>
                 </div>
-                <div class="form-row">
-                  <div class="form-group">
-                    <label>Estimated value, Nu. (optional)</label>
-                    <div class="input-wrapper">
-                      <span class="input-icon">💰</span>
-                      <input type="number" id="pValue" min="0" step="1" placeholder="0">
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label>How will it reach us?</label>
-                    <div class="input-wrapper">
-                      <span class="input-icon">🚚</span>
-                      <select id="pHandover" onchange="togglePickup()">
-                        <option value="Drop-off">I will drop it off</option>
-                        <option value="Pickup">Please pick it up</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-                <div class="form-group" id="pickupWrap" style="display:none;">
-                  <label>Pickup address</label>
+                <div class="form-group">
+                  <label>Estimated value, Nu. (optional)</label>
                   <div class="input-wrapper">
-                    <span class="input-icon">📍</span>
-                    <input type="text" id="pAddress" placeholder="Village / street / landmark">
+                    <span class="input-icon">💰</span>
+                    <input type="number" id="pValue" min="0" step="1" placeholder="0">
                   </div>
                 </div>
               </div>
@@ -178,7 +161,7 @@
   <script src="js/monk-auth.js"></script>
   <script src="js/monk-app.js"></script>
   <script>
-    if (!MonkDB.isLoggedIn()) window.location.href = 'monk-login.html';
+    if (!MonkDB.isLoggedIn()) window.location.href = '../login.html';
     const user = MonkDB.getCurrentUser();
 
     document.getElementById('sidebarMount').innerHTML = renderMonkSidebar('donate');
@@ -223,11 +206,6 @@
       document.getElementById('txnWrap').style.display = qr ? '' : 'none';
     }
 
-    function togglePickup() {
-      document.getElementById('pickupWrap').style.display =
-        document.getElementById('pHandover').value === 'Pickup' ? '' : 'none';
-    }
-
     function submitDonation(e) {
       e.preventDefault();
       const data = {
@@ -245,19 +223,17 @@
         data.quantity = document.getElementById('pQty').value;
         data.unit = document.getElementById('pUnit').value;
         data.estValue = document.getElementById('pValue').value;
-        data.handover = document.getElementById('pHandover').value;
-        data.pickupAddress = document.getElementById('pAddress').value.trim();
-        if (data.handover === 'Pickup' && !data.pickupAddress) {
-          showToast('Please enter a pickup address', 'error');
-          return;
-        }
+        data.handover = 'Drop-off';
+        data.pickupAddress = '';
       }
       const res = MonkDB.addDonation(user.id, data);
       if (!res.success) { showToast(res.message, 'error'); return; }
-      showToast('Thank you! Your donation was submitted 🙏', 'success');
+      const donSummaryText = donationType === 'money'
+        ? `Your donation of Nu ${Number(data.amount).toLocaleString('en-US')} has been submitted.`
+        : `Your product donation (${data.quantity} ${data.unit} of ${data.productName}) has been submitted.`;
+      showUserNotificationPopup('Donation Submitted 🙏', donSummaryText);
       document.getElementById('donateForm').reset();
       document.querySelectorAll('#amountChips .chip').forEach(c => c.classList.remove('active'));
-      togglePickup();
       toggleQR();
       renderHistory();
     }
@@ -265,18 +241,18 @@
     function renderHistory() {
       const list = MonkDB.getMyDonations(user.id);
       const money = list.filter(d => d.type !== 'product' && d.status !== 'pending' && d.status !== 'declined');
-      const prods = list.filter(d => d.type === 'product');
+      const prods = list.filter(d => d.type === 'product' && d.status !== 'cancelled');
       const total = money.reduce((s, d) => s + Number(d.amount), 0);
 
       document.getElementById('donSummary').innerHTML = `
         <div class="mini"><b>Nu ${total.toLocaleString('en-US')}</b><span>Confirmed in money</span></div>
         <div class="mini"><b>${prods.length}</b><span>Product donations</span></div>
-        <div class="mini"><b>${list.length}</b><span>Total gifts</span></div>`;
+        <div class="mini"><b>${list.filter(d => d.status !== 'cancelled').length}</b><span>Total gifts</span></div>`;
 
       document.getElementById('myDonations').innerHTML = list.length ? list.map(d => {
         const isP = d.type === 'product';
         const title = isP ? `${esc(d.productName)} · ${esc(d.quantity)} ${esc(d.unit)}` : 'Nu ' + Number(d.amount).toLocaleString('en-US');
-        const badge = d.status === 'received' ? 'badge-success' : d.status === 'declined' ? 'badge-danger' : 'badge-warning';
+        const badge = d.status === 'received' ? 'badge-success' : d.status === 'declined' ? 'badge-danger' : d.status === 'cancelled' ? 'badge-secondary' : 'badge-warning';
         const label = d.status === 'received' ? 'confirmed' : d.status === 'pending' ? 'awaiting confirmation' : d.status;
         return `
           <div class="list-item">
@@ -285,12 +261,82 @@
               <div class="item-title">${title}</div>
               <div class="item-subtitle">${MonkDB.formatDate(d.date)} · ${esc(d.eventName)} · ${esc(d.method)}${d.txnId ? ' · Ref ' + esc(d.txnId) : ''}</div>
             </div>
-            <span class="badge ${badge}">${esc(label)}</span>
+            <span class="badge ${badge}">${esc(label)}${d.edited && d.status === 'pending' ? ' · edited' : ''}</span>
+            ${d.status === 'pending' && isP ? `
+              <button class="btn-icon" title="Edit" onclick="openEditDonation('${esc(d.id)}')">✏️</button>
+              <button class="btn-icon danger" title="Cancel donation" onclick="cancelDonation('${esc(d.id)}')">🗑️</button>` : ''}
           </div>`;
       }).join('') : `<div class="empty-state" style="padding:30px;"><div class="empty-icon">💝</div><p>No donations yet. Your first gift will appear here.</p></div>`;
     }
 
+    // ---------- Edit / cancel my product donation (reflected in Admin) ----------
+    function openEditDonation(id) {
+      const d = MonkDB.getMyDonations(user.id).find(x => x.id === id);
+      if (!d || d.status !== 'pending') { showToast('This donation can no longer be changed', 'error'); return; }
+      const cats = ['Food & Grains','Butter & Lamp Oil','Robes & Clothing','Books & Scriptures','Medicine & Health','Furniture & Equipment','Other'];
+      const units = ['pcs','kg','boxes','bags','litres','sets'];
+      const opt = (arr, cur) => arr.map(v => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
+      let ov = document.getElementById('editDonationOverlay');
+      if (!ov) { ov = document.createElement('div'); ov.id = 'editDonationOverlay'; ov.className = 'modal-overlay'; document.body.appendChild(ov); }
+      ov.innerHTML = `
+        <div class="modal">
+          <div class="modal-header"><h3>Edit product donation</h3>
+            <button class="modal-close" onclick="closeEditDonation()">✕</button></div>
+          <div class="modal-body">
+            <div class="form-group"><label>Product name</label>
+              <div class="input-wrapper"><input type="text" id="eName" value="${esc(d.productName)}"></div></div>
+            <div class="form-row">
+              <div class="form-group"><label>Category</label>
+                <div class="input-wrapper"><select id="eCat">${opt(cats, d.category)}</select></div></div>
+              <div class="form-group"><label>Quantity</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="number" id="eQty" min="1" step="1" value="${esc(d.quantity)}" style="flex:1;">
+                  <select id="eUnit" style="width:110px;">${opt(units, d.unit)}</select>
+                </div></div>
+            </div>
+            <div class="form-group"><label>Estimated value, Nu.</label>
+              <div class="input-wrapper"><input type="number" id="eVal" min="0" value="${esc(d.estValue || 0)}"></div></div>
+            <div class="form-group"><label>Notes</label>
+              <div class="input-wrapper"><input type="text" id="eNotes" value="${esc(d.description || '')}"></div></div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeEditDonation()">Close</button>
+            <button class="btn btn-primary" onclick="saveEditDonation('${esc(d.id)}')">Save changes</button>
+          </div>
+        </div>`;
+      ov.classList.add('active');
+    }
+    function closeEditDonation() {
+      const ov = document.getElementById('editDonationOverlay'); if (ov) ov.classList.remove('active');
+    }
+    function saveEditDonation(id) {
+      const res = MonkDB.updateMyDonation(user.id, id, {
+        productName: document.getElementById('eName').value,
+        category: document.getElementById('eCat').value,
+        quantity: document.getElementById('eQty').value,
+        unit: document.getElementById('eUnit').value,
+        estValue: document.getElementById('eVal').value,
+        handover: d.method || 'Drop-off',
+        pickupAddress: '',
+        description: document.getElementById('eNotes').value
+      });
+      if (!res.success) { showToast(res.message, 'error'); return; }
+      closeEditDonation();
+      showToast('Donation updated - the monastery has been notified', 'success');
+      renderHistory();
+    }
+    function cancelDonation(id) {
+      if (!confirm('Cancel this donation?')) return;
+      const res = MonkDB.cancelMyDonation(user.id, id);
+      if (!res.success) { showToast(res.message, 'error'); return; }
+      showToast('Donation cancelled', 'success');
+      renderHistory();
+    }
+    // live refresh when admin confirms/declines from another tab
+    window.addEventListener('storage', e => { if (e.key === 'admin_donations') renderHistory(); });
+
     renderHistory();
   </script>
+  <script src="../shared/icons.js"></script>
 </body>
 </html>

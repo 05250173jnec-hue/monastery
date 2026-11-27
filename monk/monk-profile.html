@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Profile - Monastery Events</title>
   <link rel="stylesheet" href="css/monk.css">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <script src="../shared/ui.js"></script>
 </head>
 <body>
   <div class="monk-dashboard">
@@ -143,7 +145,7 @@
   <script src="js/monk-auth.js"></script>
   <script src="js/monk-app.js"></script>
   <script>
-    if (!MonkDB.isLoggedIn()) window.location.href = 'monk-login.html';
+    if (!MonkDB.isLoggedIn()) window.location.href = '../login.html';
 
     document.getElementById('sidebarMount').innerHTML = renderMonkSidebar('profile');
     
@@ -285,5 +287,6 @@
 
     loadProfile();
   </script>
+  <script src="../shared/icons.js"></script>
 </body>
 </html>

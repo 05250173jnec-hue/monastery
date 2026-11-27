@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard - Monastery Events</title>
   <link rel="stylesheet" href="css/monk.css">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <script src="../shared/ui.js"></script>
 </head>
 <body>
   <div class="monk-dashboard">
@@ -19,7 +21,6 @@
         <p>Here's what's happening in your monastery community.</p>
         <div class="hero-actions">
           <a href="monk-events.html" class="btn-white">Browse Events →</a>
-          <a href="monk-registrations.html" class="btn-ghost">My Registrations</a>
           <a href="monk-donate.html" class="btn-ghost">💝 Donate</a>
         </div>
       </div>
@@ -34,23 +35,13 @@
       </div>
       <div class="events-grid" id="upcomingEvents"></div>
 
-      <!-- Recent Activity -->
-      <div class="content-grid">
-        <div class="card">
-          <div class="card-header">
-            <h2>My Recent Registrations</h2>
-            <a href="monk-registrations.html" class="view-all">View all →</a>
-          </div>
-          <div class="card-body" id="recentRegs"></div>
+      <!-- Recent Notifications -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Notifications</h2>
+          <a href="monk-notifications.html" class="view-all">View all →</a>
         </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2>Notifications</h2>
-            <a href="monk-notifications.html" class="view-all">View all →</a>
-          </div>
-          <div class="card-body" id="recentNotifs"></div>
-        </div>
+        <div class="card-body" id="recentNotifs"></div>
       </div>
     </main>
   </div>
@@ -61,7 +52,7 @@
   <script>
     // Guard
     if (!MonkDB.isLoggedIn()) {
-      window.location.href = 'monk-login.html';
+      window.location.href = '../login.html';
     }
 
     const user = MonkDB.getCurrentUser();
@@ -80,6 +71,7 @@
     const pending = myRegs.filter(r => r.status === 'pending').length;
     const unread = MonkDB.getUnreadCount(user.id);
 
+    const allEvents = MonkDB.getEvents();
     document.getElementById('statsGrid').innerHTML = `
       <div class="stat-card">
         <div class="stat-icon purple">📅</div>
@@ -87,14 +79,9 @@
         <div class="stat-label">Upcoming Events</div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon green">✅</div>
-        <div class="stat-value">${confirmed}</div>
-        <div class="stat-label">Confirmed Registrations</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon gold">⏳</div>
-        <div class="stat-value">${pending}</div>
-        <div class="stat-label">Registered</div>
+        <div class="stat-icon green">🏯</div>
+        <div class="stat-value">${allEvents.length}</div>
+        <div class="stat-label">Total Events</div>
       </div>
       <div class="stat-card">
         <div class="stat-icon blue">🔔</div>
@@ -108,24 +95,6 @@
     document.getElementById('upcomingEvents').innerHTML = upcomingList.length
       ? upcomingList.map(e => buildEventCard(e)).join('')
       : `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">📅</div><h3>No upcoming events</h3><p>Check back later for new events.</p></div>`;
-
-    // Recent registrations
-    const recentRegs = myRegs.sort((a, b) => new Date(b.registeredAt) - new Date(a.registeredAt)).slice(0, 4);
-    document.getElementById('recentRegs').innerHTML = recentRegs.length
-      ? recentRegs.map(r => {
-          const badge = r.status === 'confirmed' ? 'badge-success' : r.status === 'pending' ? 'badge-warning' : 'badge-danger';
-          return `
-            <div class="list-item">
-              <div class="item-icon ${r.status === 'confirmed' ? 'green' : 'gold'}">📝</div>
-              <div class="item-info">
-                <div class="item-title">${r.eventName}</div>
-                <div class="item-subtitle">${MonkDB.formatDate(r.eventDate)}</div>
-              </div>
-              <span class="badge ${badge}">${r.status === 'pending' ? 'registered' : r.status}</span>
-            </div>
-          `;
-        }).join('')
-      : `<div class="empty-state" style="padding:30px;"><p>No registrations yet</p></div>`;
 
     // Recent notifications
     const recentNotifs = MonkDB.getMyNotifications(user.id).slice(0, 4);
@@ -142,5 +111,6 @@
         `).join('')
       : `<div class="empty-state" style="padding:30px;"><p>No notifications</p></div>`;
   </script>
+  <script src="../shared/icons.js"></script>
 </body>
 </html>

@@ -51,16 +51,16 @@ function handleLogin(event) {
 // ---------- Logout ----------
 function handleLogout(event) {
   if (event) event.preventDefault();
-  MonkDB.logout();
+  confirmLogout('monk', event);
 }
 
 // ---------- Register ----------
 function handleRegister(event) {
   event.preventDefault();
-  const name = document.getElementById('regName').value.trim();
-  const email = document.getElementById('regEmail').value.trim();
-  const password = document.getElementById('regPassword').value;
-  const confirm = document.getElementById('regConfirmPassword').value;
+  const name = document.getElementById('fullName').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const confirm = document.getElementById('confirmPassword').value;
 
   if (!name || !email || !password) {
     showToast('Please fill in all fields', 'error');
@@ -78,14 +78,15 @@ function handleRegister(event) {
   }
 
   const users = MonkDB.getUsers();
-  if (users.find(u => u.email === email)) {
+  if (users.find(u => (u.email || '').toLowerCase() === email.toLowerCase())) {
     showToast('Email already registered', 'error');
     return;
   }
 
-  // Add new user
+  // Add new user (unique ID even if some users were deleted)
+  const maxNum = users.reduce((m, u) => Math.max(m, parseInt(String(u.id).replace(/\D/g, ''), 10) || 0), 0);
   const newUser = {
-    id: 'MONK-' + String(users.length + 1).padStart(3, '0'),
+    id: 'MONK-' + String(maxNum + 1).padStart(3, '0'),
     name,
     email,
     password,
@@ -99,7 +100,7 @@ function handleRegister(event) {
 
   showToast('Account created successfully! Please login.', 'success');
   setTimeout(() => {
-    window.location.href = 'monk-login.html';
+    window.location.href = '../login.html';
   }, 1200);
 }
 
@@ -121,6 +122,6 @@ if (window.location.pathname.includes('monk-dashboard') ||
     window.location.pathname.includes('monk-notifications') ||
     window.location.pathname.includes('monk-profile')) {
   if (!MonkDB.isLoggedIn()) {
-    window.location.href = 'monk-login.html';
+    window.location.href = '../login.html';
   }
 }

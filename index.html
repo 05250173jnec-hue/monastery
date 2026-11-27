@@ -6,6 +6,7 @@
 <title>Monastery Event Management System | Events, Registration &amp; Donations</title>
 <meta name="description" content="A digital platform for Bhutanese monasteries to schedule events, register participants, manage volunteers and track donations.">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Serif+Tibetan:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <style>
   :root {
     --maroon: #7a1c1c;
@@ -153,7 +154,7 @@
   /* events */
   .events-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px; }
   .event-card { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; box-shadow: 0 8px 26px rgba(0,0,0,.06); }
-  .event-banner { height: 140px; display: grid; place-items: center; font-size: 60px; position: relative; background: linear-gradient(135deg, var(--maroon), var(--orange)); }
+  .event-banner { height: 140px; display: grid; place-items: center; font-size: 56px; color: #fff; position: relative; background: linear-gradient(135deg, var(--maroon), var(--orange)); }
   .event-banner.gold { background: linear-gradient(135deg, #f2a900, #ff7a00); }
   .event-banner.green { background: linear-gradient(135deg, #2f9e5b, #14b8a6); }
   .event-banner.blue { background: linear-gradient(135deg, #2b6cb0, #4c6fe0); }
@@ -162,6 +163,7 @@
   .event-type { color: var(--maroon); font-weight: 600; font-size: 13px; margin-bottom: 6px; }
   .event-title { font-size: 19px; margin-bottom: 10px; }
   .event-details { color: var(--muted); font-size: 14px; display: grid; gap: 3px; margin-bottom: 18px; }
+  .event-details i, .dd-menu .ic i, .serve .card .ic i, .feat .ic i { color: var(--maroon); }
   .event-body .btn { margin-top: auto; }
   .events-empty { grid-column: 1 / -1; text-align: center; padding: 44px; color: var(--muted); border: 2px dashed var(--line); border-radius: 16px; background: #fff; }
   .events-empty h3 { color: var(--ink); margin-bottom: 6px; }
@@ -227,7 +229,7 @@
 
   <div class="topbar">
     <div class="wrap">
-      <span>Monastery Event Management System &middot; Bhutan</span>
+      
     </div>
   </div>
 
@@ -235,18 +237,18 @@
     <div class="wrap">
       <a href="#home" class="brand">
         <img src="image/logo.jpg" alt="MEMS logo" onerror="this.onerror=null; this.src='../image/logo.jpg';">
-        <span><b>MEMS</b><small>Monastery Event Management</small></span>
+        <span><b></b><small>Monastery Event Management</small></span>
       </a>
-      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><i class="bi bi-list"></i></button>
       <nav class="nav-links" id="navLinks">
         <a href="#home">Home</a>
         <div class="dd" id="dd">
-          <button type="button" aria-haspopup="true">Features &#9662;</button>
+          <button type="button" aria-haspopup="true">Features <i class="bi bi-chevron-down" style="font-size:11px"></i></button>
           <div class="dd-menu">
-            <a href="#features"><span class="ic">📅</span><span><strong>Event scheduling</strong><span class="d">Festivals, prayers and teachings in one calendar</span></span></a>
-            <a href="#features"><span class="ic">📝</span><span><strong>Online registration</strong><span class="d">Sign up and see your status instantly</span></span></a>
-            <a href="#features"><span class="ic">🤝</span><span><strong>Volunteer management</strong><span class="d">Tasks, availability and coordination</span></span></a>
-            <a href="#features"><span class="ic">🪙</span><span><strong>Donations</strong><span class="d">Record and report every offering</span></span></a>
+            <a href="#features"><span class="ic"><i class="bi bi-calendar-event"></i></span><span><strong>Event scheduling</strong><span class="d">Festivals, prayers and teachings in one calendar</span></span></a>
+            <a href="#features"><span class="ic"><i class="bi bi-card-checklist"></i></span><span><strong>Online registration</strong><span class="d">Sign up and see your status instantly</span></span></a>
+            <a href="#features"><span class="ic"><i class="bi bi-people"></i></span><span><strong>Volunteer management</strong><span class="d">Tasks, availability and coordination</span></span></a>
+            <a href="#features"><span class="ic"><i class="bi bi-cash-coin"></i></span><span><strong>Donations</strong><span class="d">Record and report every offering</span></span></a>
           </div>
         </div>
         <a href="#how">How it works</a>
@@ -254,8 +256,7 @@
         <a href="#contact">Contact</a>
       </nav>
       <div class="nav-actions">
-        <a href="admin/admin-login.html" class="btn btn-outline">Admin Login</a>
-        <a href="monk/monk-login.html" class="btn btn-gold">Participant Login</a>
+        <a href="login.html" class="btn btn-gold">Login</a>
       </div>
     </div>
   </header>
@@ -325,10 +326,10 @@
         <p>Each group signs in to a portal made for what they do.</p>
       </div>
       <div class="serve">
-        <div class="card"><div class="ic">🏯</div><h3>Monastery admins</h3><p>Create events, approve registrations and send notices.</p></div>
-        <div class="card"><div class="ic">🧘</div><h3>Monks</h3><p>See the schedule, register and track your status.</p></div>
-        <div class="card"><div class="ic">🙏</div><h3>Lay participants</h3><p>Join tshechus and teachings from home.</p></div>
-        <div class="card"><div class="ic">🤝</div><h3>Volunteers</h3><p>View assigned tasks and update availability.</p></div>
+        <div class="card"><div class="ic"><i class="bi bi-bank"></i></div><h3>Monastery admins</h3><p>Create events, approve registrations and send notices.</p></div>
+        <div class="card"><div class="ic"><i class="bi bi-person-arms-up"></i></div><h3>Monks</h3><p>See the schedule, register and track your status.</p></div>
+        <div class="card"><div class="ic"><i class="bi bi-flower1"></i></div><h3>Lay participants</h3><p>Join tshechus and teachings from home.</p></div>
+        <div class="card"><div class="ic"><i class="bi bi-people"></i></div><h3>Volunteers</h3><p>View assigned tasks and update availability.</p></div>
       </div>
     </div>
   </section>
@@ -342,18 +343,18 @@
         <p>From event scheduling and registration to volunteers, donations and reports, all connected in one system.</p>
       </div>
       <div class="feat-grid">
-        <div class="feat"><div class="ic">📅</div>Event scheduling<small>Festivals, prayers, teachings</small></div>
-        <div class="feat"><div class="ic">📝</div>Online registration<small>Live status updates</small></div>
-        <div class="feat"><div class="ic">✅</div>Registration approval<small>Review and confirm</small></div>
-        <div class="feat"><div class="ic">🤝</div>Volunteers<small>Tasks and availability</small></div>
-        <div class="feat"><div class="ic">🪙</div>Donations<small>Record every offering</small></div>
-        <div class="feat"><div class="ic">🔔</div>Notifications<small>Alert everyone at once</small></div>
-        <div class="feat"><div class="ic">👥</div>User management<small>Monks and participants</small></div>
-        <div class="feat"><div class="ic">📊</div>Reports<small>Attendance and giving</small></div>
-        <div class="feat"><div class="ic">🪪</div>Participant profile<small>Personal details</small></div>
-        <div class="feat"><div class="ic">🔐</div>Role-based access<small>Admin and participant login</small></div>
-        <div class="feat"><div class="ic">⚙️</div>Settings<small>Tailor to your monastery</small></div>
-        <div class="feat"><div class="ic">📱</div>Works on any device<small>Phone, tablet, laptop</small></div>
+        <div class="feat"><div class="ic"><i class="bi bi-calendar-event"></i></div>Event scheduling<small>Festivals, prayers, teachings</small></div>
+        <div class="feat"><div class="ic"><i class="bi bi-card-checklist"></i></div>Online registration<small>Live status updates</small></div>
+        <div class="feat"><div class="ic"><i class="bi bi-patch-check"></i></div>Registration approval<small>Review and confirm</small></div>
+        <div class="feat"><div class="ic"><i class="bi bi-people"></i></div>Volunteers<small>Tasks and availability</small></div>
+        <div class="feat"><div class="ic"><i class="bi bi-cash-coin"></i></div>Donations<small>Record every offering</small></div>
+        <div class="feat"><div class="ic"><i class="bi bi-bell"></i></div>Notifications<small>Alert everyone at once</small></div>
+        <div class="feat"><div class="ic"><i class="bi bi-person-lines-fill"></i></div>User management<small>Monks and participants</small></div>
+        <div class="feat"><div class="ic"><i class="bi bi-bar-chart-line"></i></div>Reports<small>Attendance and giving</small></div>
+        <div class="feat"><div class="ic"><i class="bi bi-person-vcard"></i></div>Participant profile<small>Personal details</small></div>
+        <div class="feat"><div class="ic"><i class="bi bi-shield-lock"></i></div>Role-based access<small>Admin and participant login</small></div>
+        <div class="feat"><div class="ic"><i class="bi bi-gear"></i></div>Settings<small>Tailor to your monastery</small></div>
+        <div class="feat"><div class="ic"><i class="bi bi-phone"></i></div>Works on any device<small>Phone, tablet, laptop</small></div>
       </div>
       <div class="center"><a href="monk/monk-register.html" class="btn btn-primary btn-lg">Create your account</a></div>
     </div>
@@ -401,8 +402,8 @@
       <h2>Ready to join the community?</h2>
       <p>Log in or create an account to register for events and manage your activities.</p>
       <div class="hero-cta">
-        <a href="monk/monk-login.html" class="btn btn-gold btn-lg">Participant Login</a>
-        <a href="admin/admin-login.html" class="btn btn-ghost btn-lg">Admin Login</a>
+        <a href="login.html" class="btn btn-gold btn-lg">Login</a>
+        <a href="monk/monk-register.html" class="btn btn-ghost btn-lg">Create account</a>
       </div>
     </div>
   </section>
@@ -427,14 +428,14 @@
         <div>
           <h4>Participants</h4>
           <ul>
-            <li><a href="monk/monk-login.html">Participant login</a></li>
+            <li><a href="login.html">Login</a></li>
             <li><a href="monk/monk-register.html">Create account</a></li>
           </ul>
         </div>
         <div>
           <h4>Administration</h4>
           <ul>
-            <li><a href="admin/admin-login.html">Admin login</a></li>
+            <li><a href="login.html">Admin &amp; participant login</a></li>
           </ul>
         </div>
       </div>
@@ -442,10 +443,16 @@
     </div>
   </footer>
 
+  <script src="monk/js/monk-data.js"></script>
+  <script src="admin/js/admin-data.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      if (typeof AdminDB !== 'undefined') AdminDB.seedData();
       const $ = id => document.getElementById(id);
       const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      // event icons are stored as emoji by the admin; show them as Bootstrap Icons
+      const ICONS = {'🪷':'flower2','🙏':'flower1','🎉':'stars','📅':'calendar-event','🧘':'person-arms-up','🏯':'bank','🏛️':'bank','🏛':'bank','📿':'record-circle','🔔':'bell','🪔':'brightness-high','🌸':'flower1','🎊':'stars','☸️':'brightness-high','📢':'megaphone','🤝':'people'};
+      const eventIcon = ic => '<i class="bi bi-' + (ICONS[ic] || 'flower2') + '"></i>';
       const read = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
 
       // Navbar shadow on scroll
@@ -480,6 +487,7 @@
       dots.forEach((d, i) => d.addEventListener('click', () => showSlide(i)));
       setInterval(() => showSlide(idx + 1), 6000);
 
+      function renderPublicData() {
       // Load data from localStorage
       const events = read('monk_events');
       const users = read('monk_users');
@@ -508,7 +516,7 @@
           </div>
           <h3 class="next-name">${esc(next.name)}</h3>
           <div class="next-meta">${esc(next.type)} &middot; ${esc(next.location)}</div>
-          <a href="monk/monk-login.html" class="btn btn-primary">Login to register</a>
+          <a href="login.html" class="btn btn-primary">Login to register</a>
         `;
       }
 
@@ -529,23 +537,31 @@
           return `
             <article class="event-card">
               <div class="event-banner ${colorClass}" ${hasPhoto ? `style="background: url('${e.image}') center / cover no-repeat;"` : ''}>
-                ${hasPhoto ? '' : esc(e.icon || '🪷')}
+                ${hasPhoto ? '' : eventIcon(e.icon)}
                 <span class="event-badge">${esc(e.status)}</span>
               </div>
               <div class="event-body">
                 <div class="event-type">${esc(e.type)}</div>
                 <h3 class="event-title">${esc(e.name)}</h3>
                 <div class="event-details">
-                  <span>📅 ${esc(dateStr)}</span>
-                  <span>📍 ${esc(e.location)}</span>
+                  <span><i class="bi bi-calendar-event"></i> ${esc(dateStr)}</span>
+                  <span><i class="bi bi-geo-alt"></i> ${esc(e.location)}</span>
                 </div>
-                <a href="monk/monk-login.html" class="btn btn-outline">Login to register</a>
+                <a href="login.html" class="btn btn-outline">Login to register</a>
               </div>
             </article>
           `;
         }).join('');
       }
+      }
+      renderPublicData();
+      window.addEventListener('storage', (e) => {
+        if (['monk_events', 'monk_users', 'monk_registrations'].includes(e.key)) {
+          renderPublicData();
+        }
+      });
     });
   </script>
+<script src="shared/icons.js"></script>
 </body>
 </html>

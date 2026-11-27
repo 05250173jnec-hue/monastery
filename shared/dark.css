@@ -1,0 +1,111 @@
+/* ============================================================
+   DARK MODE  (shared by admin + participant portals)
+   Loaded by shared/ui.js. Active when <body> has .dark-mode
+   ============================================================ */
+
+/* ---- floating toggle button ---- */
+.theme-fab {
+  position: fixed; bottom: 20px; right: 20px; width: 48px; height: 48px;
+  border-radius: 50%; border: none; cursor: pointer; z-index: 9998;
+  background: #7a1c1c; color: #fff; font-size: 20px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,.3); transition: transform .2s;
+}
+.theme-fab:hover { transform: scale(1.08); }
+.theme-fab .bi { color: #fff; font-size: 20px; }
+@media print { .theme-fab { display: none !important; } }
+
+/* ---- logout confirmation ---- */
+.logout-overlay {
+  position: fixed; inset: 0; z-index: 10000; background: rgba(15,10,10,.55);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  animation: lgFade .15s ease;
+}
+.logout-box {
+  background: #fff; color: #1f2430; width: 100%; max-width: 360px; text-align: center;
+  border-radius: 16px; padding: 28px 24px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  font-family: 'Poppins','Segoe UI',system-ui,sans-serif;
+}
+.logout-icon {
+  width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%;
+  background: #f8e9e9; display: flex; align-items: center; justify-content: center;
+}
+.logout-icon .bi { font-size: 26px; color: #7a1c1c; }
+.logout-box h3 { margin: 0 0 6px; font-size: 18px; }
+.logout-box p { margin: 0 0 20px; font-size: 14px; color: #5f6675; }
+.logout-actions { display: flex; gap: 10px; }
+.logout-actions button {
+  flex: 1; padding: 11px 14px; border-radius: 10px; font-size: 14px; font-weight: 600;
+  cursor: pointer; font-family: inherit; border: 1.5px solid transparent;
+}
+.lg-cancel { background: transparent; border-color: #d9d2c3 !important; color: #1f2430; }
+.lg-ok { background: #7a1c1c; color: #fff; }
+.lg-ok:hover { background: #5c1313; }
+@keyframes lgFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- dark palette ---- */
+html.dark-mode { background: #0f172a; color-scheme: dark; }
+body.dark-mode {
+  --bg-main: #0f172a; --bg-card: #1e293b; --bg-sidebar: #1e293b;
+  --text-primary: #f1f5f9; --text-secondary: #cbd5e1; --text-muted: #94a3b8;
+  --border: #334155;
+  --primary-light: rgba(176,69,69,.22); --gold-light: rgba(242,169,0,.16); --purple-light: rgba(176,69,69,.22);
+  --success-light: rgba(34,197,94,.16); --warning-light: rgba(245,158,11,.16);
+  --danger-light: rgba(239,68,68,.16); --info-light: rgba(6,182,212,.16);
+  background: #0f172a !important; color: #f1f5f9;
+}
+body.dark-mode .admin-dashboard, body.dark-mode .monk-dashboard,
+body.dark-mode .admin-main-content, body.dark-mode .monk-main-content { background: #0f172a; }
+body.dark-mode .admin-sidebar, body.dark-mode .monk-sidebar,
+body.dark-mode .topbar, body.dark-mode .card, body.dark-mode .stat-card,
+body.dark-mode .event-card, body.dark-mode .modal, body.dark-mode .profile-card,
+body.dark-mode .list-item, body.dark-mode .page-header {
+  background-color: #1e293b; border-color: #334155; color: #f1f5f9;
+}
+body.dark-mode .admin-user-card, body.dark-mode .monk-user-card { background: #0f172a; }
+body.dark-mode .nav-item { color: #cbd5e1; }
+body.dark-mode .nav-item:hover:not(.active) { background: #334155; color: #fff; }
+body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4,
+body.dark-mode .name, body.dark-mode .event-title { color: #f1f5f9; }
+body.dark-mode .role, body.dark-mode .event-desc, body.dark-mode label,
+body.dark-mode .meta-item { color: #94a3b8; }
+body.dark-mode input, body.dark-mode select, body.dark-mode textarea,
+body.dark-mode .search-bar {
+  background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important;
+}
+body.dark-mode .search-bar input { background-color: transparent !important; }
+body.dark-mode table { color: #e2e8f0; }
+body.dark-mode thead th { background: #0f172a; color: #94a3b8; border-bottom-color: #334155; }
+body.dark-mode tbody td { border-bottom-color: #334155; }
+body.dark-mode tr:hover td { background: #243247; }
+body.dark-mode .icon-btn { background: #1e293b; border-color: #334155; color: #f1f5f9; }
+body.dark-mode .btn-outline { background: transparent; color: #f1f5f9; border-color: #475569; }
+body.dark-mode .modal-overlay { background: rgba(0,0,0,.8); }
+body.dark-mode .progress-bar { background: #334155; }
+body.dark-mode hr, body.dark-mode .divider::before, body.dark-mode .divider::after { background: #334155; border-color: #334155; }
+/* inline light backgrounds used inside pages / modals */
+body.dark-mode [style*="background:#faf9ff"], body.dark-mode [style*="background: #faf9ff"],
+body.dark-mode [style*="background:#fff"], body.dark-mode [style*="background: #fff"],
+body.dark-mode [style*="background:#f8fafc"], body.dark-mode [style*="background: #f8fafc"],
+body.dark-mode [style*="background:#f9fafb"], body.dark-mode [style*="background: #f9fafb"] {
+  background: #0f172a !important; color: #e2e8f0 !important;
+}
+/* auth pages */
+body.dark-mode .admin-auth-card, body.dark-mode .monk-auth-card { background: #1e293b; color: #f1f5f9; }
+/* logout dialog in dark mode */
+body.dark-mode .logout-box { background: #1e293b; color: #f1f5f9; }
+body.dark-mode .logout-box p { color: #94a3b8; }
+body.dark-mode .logout-icon { background: rgba(176,69,69,.25); }
+body.dark-mode .logout-icon .bi { color: #f0b4b4; }
+body.dark-mode .lg-cancel { color: #f1f5f9; border-color: #475569 !important; }
+
+/* ---- containers / chips / empty states that use hard-coded white ---- */
+body.dark-mode .table-container, body.dark-mode .chip, body.dark-mode .search-bar,
+body.dark-mode .filter-chips .chip, body.dark-mode .stat-card, body.dark-mode .tab,
+body.dark-mode .form-card, body.dark-mode .info-card, body.dark-mode .detail-card {
+  background: #1e293b !important; color: #e2e8f0; border-color: #334155 !important;
+}
+body.dark-mode .chip.active { background: #7a1c1c !important; color: #fff; border-color: #7a1c1c !important; }
+body.dark-mode .empty-state h3 { color: #e2e8f0; }
+body.dark-mode .empty-state, body.dark-mode .empty-state p { color: #94a3b8; }
+body.dark-mode .topbar, body.dark-mode .page-header { background: transparent; }

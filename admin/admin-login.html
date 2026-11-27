@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>location.replace("../login.html");</script>
+  <noscript><meta http-equiv="refresh" content="0; url=../login.html"></noscript>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Login - Monastery Events</title>
@@ -89,6 +91,7 @@
       .tag { display: none; }
     }
   </style>
+  <script src="../shared/ui.js"></script>
 </head>
 <body>
   <div class="tag">Monastery Event Management System &middot; Admin</div>
@@ -149,5 +152,6 @@
       pw.type = pw.type === 'password' ? 'text' : 'password';
     });
   </script>
+  <script src="../shared/icons.js"></script>
 </body>
 </html>

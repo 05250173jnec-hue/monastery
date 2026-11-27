@@ -159,7 +159,8 @@ const AdminDB = {
       confirmedRegistrations: regs.filter(r => r.status === 'confirmed').length,
       totalVolunteers: vols.length,
       activeVolunteers: vols.filter(v => v.status === 'active').length,
-      totalDonations: donations.filter(d => d.status !== 'pending' && d.status !== 'declined').reduce((s, d) => s + Number(d.amount), 0),
+      pendingDonations: donations.filter(d => d.status === 'pending').length,
+      totalDonations: donations.filter(d => d.status !== 'pending' && d.status !== 'declined' && d.status !== 'cancelled').reduce((s, d) => s + Number(d.amount), 0),
       totalDonors: new Set(donations.map(d => d.email)).size,
       totalUsers: this.getUsers().length
     };
@@ -172,11 +173,13 @@ const AdminDB = {
 
   addUser(data) {
     const users = this.getUsers();
-    if (users.find(u => u.email === data.email)) {
+    if (users.find(u => (u.email || '').toLowerCase() === String(data.email).toLowerCase())) {
       return { success: false, message: 'Email already exists' };
     }
+    // next free number (length+1 could collide with an existing id after a delete)
+    const maxN = users.reduce((m, u) => Math.max(m, parseInt(String(u.id).replace(/\D/g, ''), 10) || 0), 0);
     const newUser = {
-      id: 'USR-' + String(users.length + 1).padStart(3, '0'),
+      id: 'USR-' + String(maxN + 1).padStart(3, '0'),
       name: data.name,
       email: data.email,
       password: data.password || 'default123',
@@ -200,8 +203,15 @@ const AdminDB = {
   },
 
   deleteUser(id) {
-    const users = this.getUsers().filter(u => u.id !== id);
+    const all = this.getUsers();
+    const users = all.filter(u => u.id !== id);
+    if (users.length === all.length) return { success: false, message: 'User not found' };
     localStorage.setItem(this.KEYS.USERS, JSON.stringify(users));
+    // if that user is signed in on the participant side, end their session
+    try {
+      const cur = JSON.parse(localStorage.getItem('monk_current_user') || 'null');
+      if (cur && cur.id === id) localStorage.removeItem('monk_current_user');
+    } catch (e) {}
     return { success: true };
   },
 
@@ -279,6 +289,7 @@ const AdminDB = {
     if (idx === -1) return { success: false };
     regs[idx].status = status;
     localStorage.setItem(this.KEYS.REGISTRATIONS, JSON.stringify(regs));
+    if (typeof MonkDB !== 'undefined' && MonkDB.syncEventCounts) MonkDB.syncEventCounts();
 
     // Notify user
     const notifs = JSON.parse(localStorage.getItem(this.KEYS.NOTIFICATIONS) || '[]');
@@ -303,6 +314,7 @@ const AdminDB = {
   deleteRegistration(regId) {
     const regs = this.getRegistrations().filter(r => r.id !== regId);
     localStorage.setItem(this.KEYS.REGISTRATIONS, JSON.stringify(regs));
+    if (typeof MonkDB !== 'undefined' && MonkDB.syncEventCounts) MonkDB.syncEventCounts();
     return { success: true };
   },
 
@@ -322,8 +334,17 @@ const AdminDB = {
       status: 'active',
       assignedEvents: []
     };
+    const u = this.getUsers().find(x => (x.email || '').toLowerCase() === String(data.email || '').toLowerCase());
+    if (u) newVol.userId = u.id;
     vols.push(newVol);
     localStorage.setItem(this.KEYS.VOLUNTEERS, JSON.stringify(vols));
+    if (u) {
+      this.sendNotification(u.id, {
+        title: 'You Are Now a Volunteer',
+        message: `The monastery added you as a volunteer (${newVol.role}). Open the Volunteer page to see your tasks.`,
+        type: 'success', icon: '🤝'
+      });
+    }
     return { success: true, volunteer: newVol };
   },
 
@@ -551,6 +572,18 @@ const AdminDB = {
     };
     donations.push(newDon);
     localStorage.setItem(this.KEYS.DONATIONS, JSON.stringify(donations));
+    // tell the donor (if they have an account) that the monastery recorded their donation
+    const du = (newDon.userId && this.getUsers().find(x => x.id === newDon.userId)) ||
+               this.getUsers().find(x => newDon.email && (x.email || '').toLowerCase() === newDon.email.toLowerCase());
+    if (du) {
+      if (!newDon.userId) { newDon.userId = du.id; localStorage.setItem(this.KEYS.DONATIONS, JSON.stringify(donations)); }
+      const what = type === 'money' ? 'Nu ' + newDon.amount.toLocaleString('en-US') : `${newDon.quantity} ${newDon.unit} of ${newDon.productName}`;
+      this.sendNotification(du.id, {
+        title: 'Donation Recorded',
+        message: `The monastery recorded your donation of ${what}. Thank you!`,
+        type: 'success', icon: '💝'
+      });
+    }
     return { success: true, donation: newDon };
   },
 
@@ -651,4 +684,7 @@ const AdminDB = {
 
 AdminDB.seedData();
 AdminDB.linkLegacyTasks();
-if (typeof MonkDB !== 'undefined') MonkDB.removePlannedEvents();
+if (typeof MonkDB !== 'undefined') {
+  MonkDB.removePlannedEvents();
+  MonkDB.syncEventCounts();
+}

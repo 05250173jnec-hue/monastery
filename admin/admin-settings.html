@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Settings - Admin</title>
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <script src="../shared/ui.js"></script>
 </head>
 <body>
   <div class="admin-dashboard">
@@ -105,11 +107,12 @@
     </main>
   </div>
 
+  <script src="../monk/js/monk-data.js"></script>
   <script src="js/admin-data.js"></script>
   <script src="js/admin-auth.js"></script>
   <script src="js/admin-app.js"></script>
   <script>
-    if (!AdminDB.isLoggedIn()) window.location.href = 'admin-login.html';
+    if (!AdminDB.isLoggedIn()) window.location.href = '../login.html';
     document.getElementById('sidebarMount').innerHTML = renderAdminSidebar('settings');
     
     const settings = AdminDB.getSettings();
@@ -193,10 +196,11 @@
         if (confirm('This is permanent. Are you absolutely sure?')) {
           localStorage.clear();
           showToast('System reset. Reloading...', 'warning');
-          setTimeout(() => window.location.href = 'admin-login.html', 1500);
+          setTimeout(() => window.location.href = '../login.html', 1500);
         }
       }
     }
   </script>
+  <script src="../shared/icons.js"></script>
 </body>
 </html>

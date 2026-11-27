@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Event Details - Monastery Events</title>
   <link rel="stylesheet" href="css/monk.css">
+  <link rel="stylesheet" href="../shared/theme.css">
   <style>
     /* Event hero banner (the card-scoped styles in monk.css don't apply on this page) */
     .event-hero {
@@ -69,6 +70,7 @@
       color: var(--primary);
     }
   </style>
+  <script src="../shared/ui.js"></script>
 </head>
 <body>
   <div class="monk-dashboard">
@@ -84,7 +86,7 @@
   <script src="js/monk-auth.js"></script>
   <script src="js/monk-app.js"></script>
   <script>
-    if (!MonkDB.isLoggedIn()) window.location.href = 'monk-login.html';
+    if (!MonkDB.isLoggedIn()) window.location.href = '../login.html';
     document.getElementById('sidebarMount').innerHTML = renderMonkSidebar('events');
     document.getElementById('topbarMount').innerHTML = renderTopbar('Event Details');
 
@@ -103,29 +105,7 @@
         </div>
       `;
     } else {
-      const reg = MonkDB.getRegistrationForEvent(user.id, event.id);
       const { day, month } = MonkDB.getDayMonth(event.date);
-
-      let actionHTML = '';
-      if (reg) {
-        const badgeClass = reg.status === 'confirmed' ? 'badge-success' : reg.status === 'pending' ? 'badge-warning' : 'badge-danger';
-        actionHTML = `
-          <div style="padding:16px; background:#faf9ff; border-radius:12px; margin-bottom:16px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <div>
-                <div style="font-size:12px; color:#8b8ba7; margin-bottom:4px;">Your Registration</div>
-                <span class="badge ${badgeClass}">${reg.status === 'pending' ? 'REGISTERED' : reg.status.toUpperCase()}</span>
-              </div>
-              ${reg.status !== 'cancelled' ? `<button class="btn btn-danger btn-sm" onclick="confirmCancelRegistration('${reg.id}', '${event.name}')">Cancel</button>` : ''}
-            </div>
-            ${reg.notes ? `<div style="margin-top:12px; font-size:13px; color:#4c1d95;"><strong>Notes:</strong> ${reg.notes}</div>` : ''}
-          </div>
-        `;
-      } else if (event.status === 'completed') {
-        actionHTML = `<button class="btn btn-outline" disabled>Event Completed</button>`;
-      } else {
-        actionHTML = `<button class="btn btn-primary" onclick="openRegisterModal('${event.id}')">Register for this Event</button>`;
-      }
 
       document.getElementById('eventDetail').innerHTML = `
         <a href="monk-events.html" style="display:inline-flex; align-items:center; gap:6px; color:#7c3aed; font-weight:600; margin-bottom:20px; font-size:14px;">← Back to Events</a>
@@ -146,7 +126,7 @@
               <h1 style="font-size:28px; font-weight:800; margin-bottom:12px;">${event.name}</h1>
               <p style="color:#8b8ba7; line-height:1.7; margin-bottom:24px;">${event.description}</p>
 
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                 <div style="padding:14px; background:#faf9ff; border-radius:10px;">
                   <div style="font-size:11px; color:#8b8ba7; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Date</div>
                   <div style="font-weight:700; font-size:14px;">${MonkDB.formatDate(event.date)}</div>
@@ -164,29 +144,10 @@
                   <div style="font-weight:700; font-size:14px;">${event.organizer}</div>
                 </div>
               </div>
-
-              <div style="margin-bottom:20px;">
-                <h3 style="font-size:14px; font-weight:700; margin-bottom:8px;">📋 Requirements</h3>
-                <p style="font-size:13px; color:#8b8ba7; line-height:1.7;">${event.requirements}</p>
-              </div>
-
-              ${actionHTML}
             </div>
           </div>
 
           <div>
-            <div class="card" style="margin-bottom:20px;">
-              <div class="card-header">
-                <h2>Registration Status</h2>
-              </div>
-              <div class="card-body" style="padding:20px;">
-                <div style="text-align:center; padding:20px 0;">
-                  <div style="font-size:42px; font-weight:800; color:#7c3aed;">${event.registered || 0}</div>
-                  <div style="font-size:13px; color:#8b8ba7;">people registered</div>
-                </div>
-              </div>
-            </div>
-
             <div class="card">
               <div class="card-header">
                 <h2>Quick Info</h2>
@@ -205,5 +166,6 @@
       `;
     }
   </script>
+  <script src="../shared/icons.js"></script>
 </body>
 </html>

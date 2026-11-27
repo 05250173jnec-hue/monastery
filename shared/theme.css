@@ -1,0 +1,74 @@
+/* ============================================================
+   SHARED THEME  (load AFTER admin.css / monk.css)
+   Makes Admin + Participant portals use the same maroon / gold
+   colours as the landing page (index.html).
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+@import url('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css');
+
+:root {
+  --primary: #7a1c1c;
+  --primary-dark: #5c1313;
+  --primary-light: #f8e9e9;
+  --primary-glow: rgba(122, 28, 28, 0.25);
+
+  --gold: #f2a900;
+  --gold-light: #fff3d1;
+  --purple: #7a1c1c;            /* admin "purple" cards -> maroon */
+  --purple-light: #f8e9e9;
+
+  --bg-main: #fff8ec;           /* cream, same as landing page */
+  --text-primary: #1f2430;
+  --text-secondary: #5f6675;
+  --text-muted: #8a8f9c;
+  --border: #ece4d6;
+
+  --shadow-sm: 0 1px 3px rgba(92, 19, 19, 0.06);
+  --shadow-md: 0 4px 16px rgba(92, 19, 19, 0.10);
+  --shadow-lg: 0 10px 30px rgba(92, 19, 19, 0.15);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --sidebar-width: 260px;
+  --font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ---- Hard-coded gradients that CSS variables don't reach ---- */
+.hero-banner,
+.monk-auth-page,
+.admin-auth-page {
+  background: linear-gradient(135deg, #5c1313 0%, #7a1c1c 60%, #9b2c2c 100%) !important;
+}
+.profile-card .avatar-lg,
+.event-card .event-banner { background: linear-gradient(135deg, #7a1c1c, #b04545); }
+.event-card .event-banner.gold { background: linear-gradient(135deg, #f2a900, #fbc84a); }
+.progress-fill.blue,
+.progress-fill.purple { background: linear-gradient(90deg, #7a1c1c, #b04545); }
+.admin-auth-brand .subtitle,
+.monk-auth-brand .subtitle { color: #f2a900; }
+.admin-auth-brand p,
+.monk-auth-brand p { border-left-color: #f2a900; }
+
+/* ---- Sidebar: identical look in both portals ---- */
+.nav-item.active {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 6px 16px var(--primary-glow);
+}
+.nav-item:hover:not(.active) { background: var(--gold-light); color: var(--primary); }
+.nav-item .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+.nav-item .nav-badge { background: var(--gold); color: #2a1a00; }
+
+/* ---- Icons (replacing emoji) ---- */
+.bi { line-height: 1; vertical-align: -0.125em; }
+.stat-icon .bi, .icon-btn .bi { font-size: 22px; color: var(--primary); }
+.stat-icon.green .bi  { color: #16a34a; }
+.stat-icon.orange .bi, .stat-icon.gold .bi { color: #c98200; }
+.stat-icon.cyan .bi, .stat-icon.blue .bi   { color: #0891b2; }
+.stat-icon.red .bi    { color: #dc2626; }
+.event-banner .bi { font-size: 44px; color: #fff; }
+
+/* ---- Buttons: gold accent like the landing page ---- */
+.btn-primary { background: var(--primary); }
+.btn-primary:hover { background: var(--primary-dark); }
